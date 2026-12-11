@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chuyến Xe Hạnh Phúc - Na Plan Foundation | Tết 0 Đồng 2027</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #FFF8EB;
+            color: #2D1810;
+            scroll-behavior: smooth;
+        }
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        .tet-pattern {
+            background-color: #FFF6E5;
+            background-image: radial-gradient(#F59E0B 1px, transparent 1px), radial-gradient(#DC2626 1px, #FFF6E5 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+        .gold-shimmer {
+            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
+        }
+        .red-gradient {
+            background: linear-gradient(135deg, #B91C1C 0%, #DC2626 50%, #EA580C 100%);
+        }
+        @keyframes floatBus {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bus {
+            animation: floatBus 3s ease-in-out infinite;
+        }
+        /* Hiệu ứng khuyết tròn 2 bên cuống vé điện tử */
+        .ticket-cutout {
+            position: relative;
+        }
+        .ticket-cutout::before,
+        .ticket-cutout::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(15, 23, 42, 0.72);
+            border-radius: 9999px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-cutout::before { left: -12px; }
+        .ticket-cutout::after { right: -12px; }
+
+        /* Tối ưu khi bấm In / Lưu Vé PDF */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #eticket-print-area,
+            #eticket-print-area * {
+                visibility: visible;
+            }
+            #eticket-print-area {
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                width: 100%;
+                max-width: 660px;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white">
+
+    <!-- Toast Notification (Thay thế cho alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-[60] transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none">
+        <div class="bg-[#2D1810] text-amber-50 px-5 py-3.5 rounded-2xl shadow-2xl border border-amber-400/50 flex items-center gap-3">
+            <span id="toast-icon" class="text-xl shrink-0">🌸</span>
+            <p id="toast-message" class="text-sm font-medium leading-snug"></p>
+        </div>
+    </div>
+
+    <!-- Top Domain Bar -->
+    <div class="bg-red-900 text-amber-100 text-xs py-2 px-4 border-b border-amber-500/30">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Cổng đăng ký chính thức: <strong id="top-domain-text" class="text-amber-300">chuyen-xe-hanh-phuc.vercel.app</strong></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="copyOfficialLink()" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 px-2.5 py-1 rounded-full transition flex items-center gap-1 cursor-pointer font-semibold">
+                    <span>🔗</span> Sao chép link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-40 bg-[#FFF8EB]/95 backdrop-blur-md border-b border-amber-500/30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo Na Plan Foundation -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl red-gradient flex items-center justify-center shadow-md border-2 border-amber-300 shrink-0 group-hover:scale-105 transition">
+                        <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 62C50 62 24 44 24 25C24 16 31 10 39 10C44 10 48 13 50 17C52 13 56 10 61 10C69 10 76 16 76 25C76 44 50 62 50 62Z" fill="#FEF3C7"/>
+                            <path d="M16 48C14 60 19 74 32 82L46 90V80C35 74 28 64 25 52C24 48 21 46 18 46C17 46 16.2 46.8 16 48Z" fill="#38BDF8"/>
+                            <path d="M84 48C86 60 81 74 68 82L54 90V80C65 74 72 64 75 52C76 48 79 46 82 46C83 46 83.8 46.8 84 48Z" fill="#38BDF8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-black text-sm sm:text-base tracking-tight text-red-800 leading-none">NA PLAN FOUNDATION</div>
+                        <div class="text-[11px] font-bold text-amber-700 mt-1">Chuyến Xe Hạnh Phúc • Xuân Đinh Mùi 2027</div>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-bold text-[#4A2511]">
+                    <a href="#lo-trinh" class="hover:text-red-600 transition">Lộ trình &amp; Lịch chạy</a>
+                    <a href="#dang-ky" class="hover:text-red-600 transition">Đăng ký vé</a>
+                    <a href="#tra-cuu" class="hover:text-red-600 transition">Tra cứu vé</a>
+                    <a href="#lien-he" class="hover:text-red-600 transition">Liên hệ</a>
+                </nav>
+
+                <!-- CTA & Mobile Toggle -->
+                <div class="flex items-center gap-2">
+                    <a href="#dang-ky" class="red-gradient text-white text-xs sm:text-sm font-extrabold px-4 sm:px-5 py-2.5 rounded-full shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition">
+                        Đăng ký ngay
+                    </a>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl text-red-900 hover:bg-amber-100 transition" aria-label="Mở menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#FFF8EB] border-t border-amber-500/20 px-4 py-3 space-y-1.5 shadow-lg">
+            <a href="#lo-trinh" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-[#4A2511] hover:bg-amber-100">Lộ trình &amp; Lịch chạy</a>
+            <a href="#dang-ky" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-[#4A2511] hover:bg-amber-100">Đăng ký vé 0 đồng</a>
+            <a href="#tra-cuu" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-[#4A2511] hover:bg-amber-100">Tra cứu vé điện tử</a>
+            <a href="#lien-he" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-[#4A2511] hover:bg-amber-100">Liên hệ hỗ trợ</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden tet-pattern pt-8 pb-14 sm:pt-12 sm:pb-20 border-b border-amber-500/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+            <!-- Badges -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+                <span class="inline-flex items-center gap-2 red-gradient text-amber-100 text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full shadow-md uppercase tracking-wide">
+                    <span>🧧</span> XUÂN ĐINH MÙI 2027 • TÀI TRỢ 100%
+                </span>
+                <span class="inline-flex items-center gap-1.5 bg-white/90 text-red-800 border border-amber-400 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+                    <span>🚌</span> Na Plan Foundation
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left Content -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <p class="font-display italic text-xl sm:text-2xl font-bold text-amber-700 mb-2">
+                        "Cùng Na Plan Foundation về quê đón Tết"
+                    </p>
+                    <h1 class="font-display text-4xl sm:text-6xl font-black text-red-700 leading-tight tracking-tight mb-3">
+                        CHUYẾN XE HẠNH PHÚC <br />
+                        <span class="text-transparent bg-clip-text red-gradient">TẾT 0 ĐỒNG 2027</span>
+                    </h1>
+                    <p class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-amber-800 mb-6">
+                        TẶNG VÉ ĐOÀN VIÊN — TẾT RỘN TIẾNG CƯỜI
+                    </p>
+
+                    <!-- Key Highlights Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-left">
+                        <div class="bg-white/95 rounded-2xl p-4 border border-amber-300 shadow-sm">
+                            <div class="text-xs font-extrabold uppercase text-amber-700 tracking-wider mb-1">🎟️ Quy mô chương trình</div>
+                            <div class="text-xl font-black text-red-700"><span id="hero-total-seats">148</span> suất ngồi miễn phí</div>
+                            <p class="text-xs text-stone-600 mt-1">Thời gian đăng ký: <strong>Từ nay đến hết suất</strong></p>
+                        </div>
+                        <div class="bg-white/95 rounded-2xl p-4 border border-amber-300 shadow-sm">
+                            <div class="text-xs font-extrabold uppercase text-amber-700 tracking-wider mb-1">🎯 Đối tượng nhận vé</div>
+                            <div class="text-lg font-black text-red-700">Sinh viên, Công nhân lao động</div>
+                            <p class="text-xs text-stone-600 mt-1">Đang học tập &amp; làm việc xa quê có hoàn cảnh khó khăn</p>
+                        </div>
+                    </div>
+
+                    <!-- Live Seat Progress -->
+                    <div class="bg-white/95 rounded-2xl p-4 border border-amber-400/60 shadow-md mb-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span id="registration-status-label" class="text-xs sm:text-sm font-extrabold text-[#2D1810]">
+                                ⏳ Trạng thái: <span class="text-emerald-700">Đang mở cổng đăng ký</span>
+                            </span>
+                            <span class="text-xs sm:text-sm font-bold bg-amber-100 text-red-800 px-3 py-1 rounded-full">
+                                Còn lại: <strong id="remaining-seats-text">148</strong> / <span id="total-seats-text">148</span> suất
+                            </span>
+                        </div>
+                        <div class="w-full bg-amber-100 rounded-full h-3 overflow-hidden">
+                            <div id="seats-progress-bar" class="red-gradient h-3 rounded-full transition-all duration-700" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                        <a href="#dang-ky" class="red-gradient text-white font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition">
+                            🎟️ Đăng Ký Vé 0 Đồng Ngay
+                        </a>
+                        <a href="#tra-cuu" class="bg-white hover:bg-amber-50 text-red-800 border-2 border-red-700/30 font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-sm transition">
+                            🔍 Tra Cứu Vé
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Card: Bus Illustration & Quick Contact -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-6 border-2 border-amber-400 shadow-xl relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="gold-shimmer text-[#2D1810] text-xs font-black px-3 py-1 rounded-full uppercase">Lịch chạy Đinh Mùi 2027</span>
+                            <span class="text-xl">🏮</span>
+                        </div>
+
+                        <!-- Animated Bus SVG -->
+                        <div class="bg-[#FFF8EB] rounded-2xl p-4 border border-amber-200 mb-5 flex flex-col items-center">
+                            <div class="animate-bus">
+                                <svg class="w-48 h-auto drop-shadow-md" viewBox="0 0 240 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M35 50C35 38 45 28 58 28H175C192 28 205 40 208 55L214 88C216 98 208 108 197 108H42C34 108 28 101 28 93V63C28 55 31 50 35 50Z" fill="#F59E0B" stroke="#2D1810" stroke-width="4"/>
+                                    <path d="M55 28H170L178 40H48L55 28Z" fill="#FDE68A" stroke="#2D1810" stroke-width="3"/>
+                                    <path d="M162 42H196L202 70H162V42Z" fill="#E0F2FE" stroke="#2D1810" stroke-width="3"/>
+                                    <rect x="44" y="44" width="24" height="24" rx="4" fill="#E0F2FE" stroke="#2D1810" stroke-width="3"/>
+                                    <rect x="74" y="44" width="24" height="24" rx="4" fill="#E0F2FE" stroke="#2D1810" stroke-width="3"/>
+                                    <rect x="104" y="44" width="24" height="24" rx="4" fill="#E0F2FE" stroke="#2D1810" stroke-width="3"/>
+                                    <rect x="134" y="44" width="22" height="24" rx="4" fill="#E0F2FE" stroke="#2D1810" stroke-width="3"/>
+                                    <rect x="30" y="76" width="182" height="8" fill="#DC2626"/>
+                                    <circle cx="72" cy="110" r="17" fill="#2D1810"/>
+                                    <circle cx="72" cy="110" r="7" fill="#E5E7EB"/>
+                                    <circle cx="168" cy="110" r="17" fill="#2D1810"/>
+                                    <circle cx="168" cy="110" r="7" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="text-xs font-extrabold text-red-700 mt-1 text-center">
+                                TP.HCM / Đồng Nai ➔ Bến xe Phan Rang
+                            </div>
+                        </div>
+
+                        <!-- Quick Schedule Summary -->
+                        <div class="space-y-2.5 mb-5">
+                            <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+                                <div class="text-xs font-extrabold text-red-700 uppercase">Đợt 1 (Lùi 2 tuần so với Giao thừa)</div>
+                                <div class="text-sm font-black text-[#2D1810] mt-0.5">9H00 ngày 22/01/2027 (Thứ Sáu - 15 tháng Chạp)</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-300 rounded-xl p-3">
+                                <div class="text-xs font-extrabold text-amber-800 uppercase">Đợt 2 (Lùi 1 tuần so với Giao thừa)</div>
+                                <div class="text-sm font-black text-[#2D1810] mt-0.5">9H00 ngày 29/01/2027 (Thứ Sáu - 22 tháng Chạp)</div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Contact (ONLY Huyền Trâm) -->
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase text-emerald-700">Hotline hỗ trợ đăng ký</div>
+                                <div class="text-base font-black text-red-700">HUYỀN TRÂM: 0346.118.511</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="tel:0346118511" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                                    Gọi
+                                </a>
+                                <button onclick="copyContactPhone()" class="bg-white hover:bg-amber-100 text-[#2D1810] border border-emerald-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LỘ TRÌNH & LỊCH KHỞI HÀNH -->
+    <section id="lo-trinh" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-amber-700 font-extrabold text-xs uppercase tracking-widest">Thông tin di chuyển</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-black text-red-700 mt-1">Lộ Trình Đưa Đón &amp; Lịch Khởi Hành</h2>
+                <p class="text-sm text-stone-600 mt-2">
+                    Lịch khởi hành được bố trí theo Giao thừa Tết Đinh Mùi 2027 (Thứ Sáu, 05/02/2027): Đợt 1 cách 2 tuần và Đợt 2 cách 1 tuần.
+                </p>
+            </div>
+
+            <!-- Route Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-[#FFF8EB] rounded-2xl p-6 border border-amber-300 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center mb-4">1</div>
+                    <span class="text-xs font-extrabold uppercase text-emerald-700">Điểm đón 1</span>
+                    <h3 class="text-lg font-black text-[#2D1810] mt-1">Bến xe Miền Đông</h3>
+                    <p class="text-xs text-stone-600 mt-2">Hành khách vui lòng có mặt trước 8H30 để điểm danh và sắp xếp hành lý lên xe.</p>
+                </div>
+
+                <div class="bg-[#FFF8EB] rounded-2xl p-6 border border-amber-300 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center mb-4">2</div>
+                    <span class="text-xs font-extrabold uppercase text-emerald-700">Điểm đón 2</span>
+                    <h3 class="text-lg font-black text-[#2D1810] mt-1">Cổng Công ty Changshin - Đồng Nai</h3>
+                    <p class="text-xs text-stone-600 mt-2">Xe đón đúng giờ 9H00 tại khu vực cổng công ty, có tình nguyện viên hướng dẫn.</p>
+                </div>
+
+                <div class="bg-red-50 rounded-2xl p-6 border-2 border-red-600 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl red-gradient text-white font-black flex items-center justify-center mb-4">📍</div>
+                    <span class="text-xs font-extrabold uppercase text-red-700">Điểm trả khách</span>
+                    <h3 class="text-lg font-black text-red-700 mt-1">Bến xe Phan Rang</h3>
+                    <p class="text-xs text-stone-700 mt-2">Đưa sinh viên, công nhân lao động về quê hương đoàn viên đón Tết an toàn, ấm áp.</p>
+                </div>
+            </div>
+
+            <!-- 2 Batches Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-[#FFF8EB] rounded-3xl p-6 sm:p-7 border-2 border-red-200 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="red-gradient text-white text-xs font-black px-3.5 py-1 rounded-full uppercase">Chuyến xe Đợt 1</span>
+                            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Lùi 2 tuần trước Giao thừa</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-[#2D1810]">9H00 ngày 22/01/2027</h3>
+                        <p class="text-sm font-bold text-red-700 mt-1">Thứ Sáu — 15 tháng Chạp năm Bính Ngọ</p>
+                    </div>
+                    <button onclick="selectBatchAndScroll('Đợt 1: 9H00 ngày 22/01/2027 (15 tháng Chạp)')" class="mt-5 w-full py-3 rounded-xl bg-white hover:bg-red-600 text-red-700 hover:text-white border-2 border-red-600 font-extrabold text-sm transition cursor-pointer">
+                        Chọn đăng ký Đợt 1 →
+                    </button>
+                </div>
+
+                <div class="bg-[#FFF8EB] rounded-3xl p-6 sm:p-7 border-2 border-amber-300 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="gold-shimmer text-[#2D1810] text-xs font-black px-3.5 py-1 rounded-full uppercase">Chuyến xe Đợt 2</span>
+                            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Lùi 1 tuần trước Giao thừa</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-[#2D1810]">9H00 ngày 29/01/2027</h3>
+                        <p class="text-sm font-bold text-red-700 mt-1">Thứ Sáu — 22 tháng Chạp năm Bính Ngọ</p>
+                    </div>
+                    <button onclick="selectBatchAndScroll('Đợt 2: 9H00 ngày 29/01/2027 (22 tháng Chạp)')" class="mt-5 w-full py-3 rounded-xl bg-white hover:bg-amber-600 text-amber-800 hover:text-white border-2 border-amber-500 font-extrabold text-sm transition cursor-pointer">
+                        Chọn đăng ký Đợt 2 →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTRATION FORM SECTION -->
+    <section id="dang-ky" class="py-14 sm:py-20 tet-pattern border-t border-amber-500/20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block bg-red-100 text-red-700 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Cổng đăng ký trực tuyến 2027
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-black text-red-700">Đăng Ký Vé Xe Tết 0 Đồng</h2>
+                <p class="text-sm text-stone-600 mt-2">
+                    Điền đầy đủ thông tin bên dưới để nhận <strong>Vé Điện Tử (E-Ticket)</strong> và tham gia <strong>Nhóm Zalo Chuyến Xe</strong> nhận lịch tập trung.
+                </p>
+            </div>
+
+            <!-- Closed Notice -->
+            <div id="registration-closed-box" class="hidden bg-white rounded-3xl p-8 sm:p-12 border-2 border-red-300 shadow-xl text-center">
+                <div class="text-5xl mb-3">🧧</div>
+                <h3 class="font-display text-2xl sm:text-3xl font-black text-red-700 mb-2">Đã Hết Suất Đăng Ký</h3>
+                <p class="text-sm sm:text-base text-stone-600 max-w-lg mx-auto mb-6">
+                    Cảm ơn bạn đã quan tâm đến chương trình <strong>Chuyến Xe Hạnh Phúc - Tết 0 Đồng 2027</strong>. Hiện tại toàn bộ 148 suất ngồi miễn phí đã được đăng ký hết.
+                </p>
+                <a href="tel:0346118511" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3.5 rounded-xl shadow transition">
+                    <span>📞</span> Liên hệ Huyền Trâm (0346.118.511)
+                </a>
+            </div>
+
+            <!-- Registration Form -->
+            <div id="registration-form-wrapper" class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-amber-400 shadow-2xl">
+                <form id="ticket-form" class="space-y-6">
+                    <!-- 1. Họ và tên & SĐT Zalo -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="fullName" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                1. Họ và tên hành khách <span class="text-red-600">*</span>
+                            </label>
+                            <input type="text" id="fullName" required placeholder="VD: Nguyễn Văn An" class="w-full px-4 py-3.5 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-medium" />
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                2. Số điện thoại Zalo <span class="text-red-600">*</span>
+                            </label>
+                            <input type="tel" id="phone" required pattern="[0-9]{9,11}" placeholder="VD: 0912345678" class="w-full px-4 py-3.5 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-medium" />
+                            <p class="text-[11px] font-semibold text-blue-700 mt-1">
+                                💬 Dùng để kết nối vào nhóm Zalo Chuyến Xe &amp; nhận thông báo
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. CCCD/MSSV & Đối tượng -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="idCard" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                3. Số CCCD hoặc MSSV <span class="text-red-600">*</span>
+                            </label>
+                            <input type="text" id="idCard" required placeholder="Nhập số CCCD hoặc Mã số Sinh viên" class="w-full px-4 py-3.5 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-medium" />
+                        </div>
+                        <div>
+                            <label for="targetGroup" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                4. Đối tượng nhận vé <span class="text-red-600">*</span>
+                            </label>
+                            <select id="targetGroup" required class="w-full px-4 py-3.5 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-semibold">
+                                <option value="Sinh viên">Sinh viên</option>
+                                <option value="Công nhân lao động">Công nhân lao động</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 3. Chọn Đợt khởi hành (Radio Cards) -->
+                    <div>
+                        <label class="block text-sm font-extrabold text-[#2D1810] mb-2">
+                            5. Chọn đợt khởi hành <span class="text-red-600">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="batch" value="Đợt 1: 9H00 ngày 22/01/2027 (15 tháng Chạp)" class="peer sr-only" checked />
+                                <div class="p-4 rounded-2xl bg-[#FFF8EB]/60 border-2 border-amber-200 peer-checked:border-red-600 peer-checked:bg-red-50 transition">
+                                    <div class="font-black text-red-700 text-sm">Đợt 1: 9H00 ngày 22/01/2027</div>
+                                    <p class="text-xs text-stone-600 mt-1">Thứ Sáu - 15 tháng Chạp (Lùi 2 tuần)</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="batch" value="Đợt 2: 9H00 ngày 29/01/2027 (22 tháng Chạp)" class="peer sr-only" />
+                                <div class="p-4 rounded-2xl bg-[#FFF8EB]/60 border-2 border-amber-200 peer-checked:border-red-600 peer-checked:bg-red-50 transition">
+                                    <div class="font-black text-red-700 text-sm">Đợt 2: 9H00 ngày 29/01/2027</div>
+                                    <p class="text-xs text-stone-600 mt-1">Thứ Sáu - 22 tháng Chạp (Lùi 1 tuần)</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 4. Điểm đón & Điểm trả -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="pickupPoint" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                6. Điểm đón <span class="text-red-600">*</span>
+                            </label>
+                            <select id="pickupPoint" required class="w-full px-4 py-3.5 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-semibold">
+                                <option value="Bến xe Miền Đông">Bến xe Miền Đông</option>
+                                <option value="Cổng Công ty Changshin - Đồng Nai">Cổng Công ty Changshin - Đồng Nai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="dropoffPoint" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                                Điểm trả (Đích đến)
+                            </label>
+                            <input type="text" id="dropoffPoint" value="Bến xe Phan Rang" readonly class="w-full px-4 py-3.5 rounded-xl bg-stone-100 border-2 border-stone-200 text-sm font-extrabold text-red-700 cursor-not-allowed" />
+                        </div>
+                    </div>
+
+                    <!-- 5. Ghi chú -->
+                    <div>
+                        <label for="note" class="block text-sm font-extrabold text-[#2D1810] mb-1.5">
+                            7. Ghi chú (Trường học / Công ty / Hoàn cảnh - Không bắt buộc)
+                        </label>
+                        <textarea id="note" rows="2" placeholder="VD: Công nhân Công ty Changshin, mang theo 1 vali hành lý..." class="w-full px-4 py-3 rounded-xl bg-[#FFF8EB]/60 border-2 border-amber-200 focus:border-red-600 focus:bg-white focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="submit" id="submit-btn" class="w-full py-4 px-6 rounded-2xl red-gradient text-white font-black text-base sm:text-lg uppercase tracking-wider shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5 transition flex items-center justify-center gap-3 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed">
+                            <svg id="submit-spinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="submit-btn-text">🎟️ Xác Nhận Đăng Ký Vé 0 Đồng</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- TICKET LOOKUP SECTION -->
+    <section id="tra-cuu" class="py-14 sm:py-16 bg-white border-t border-amber-500/20">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-[#2D1810]">🔍 Tra Cứu Vé Đã Đăng Ký</h2>
+            <p class="text-sm text-stone-600 mt-1.5 mb-6">
+                Nhập <strong>Số điện thoại Zalo</strong> hoặc <strong>Số CCCD/MSSV</strong> để xem lại Vé Điện Tử và vào lại Nhóm Zalo Chuyến Xe.
+            </p>
+
+            <form id="lookup-form" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                <input type="text" id="lookup-query" required placeholder="Nhập SĐT hoặc CCCD/MSSV..." class="flex-1 px-4 py-3.5 rounded-xl bg-[#FFF8EB] border-2 border-amber-300 focus:border-red-600 focus:bg-white focus:outline-none text-sm font-semibold" />
+                <button type="submit" class="px-6 py-3.5 rounded-xl bg-[#2D1810] hover:bg-red-700 text-white font-extrabold text-sm transition shrink-0 cursor-pointer">
+                    Tra cứu ngay
+                </button>
+            </form>
+
+            <div id="lookup-result" class="mt-6 text-left max-w-lg mx-auto"></div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="lien-he" class="bg-[#2D1810] text-amber-50 pt-14 pb-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-amber-500/20">
+                <!-- Col 1: Sponsor -->
+                <div class="md:col-span-5">
+                    <div class="font-black text-lg text-amber-300 tracking-wide mb-2">NA PLAN FOUNDATION</div>
+                    <p class="text-sm text-amber-100/80 leading-relaxed mb-4">
+                        Chương trình thiện nguyện <strong>Chuyến Xe Hạnh Phúc — Tết 0 Đồng Xuân Đinh Mùi 2027</strong> trao tặng 148 suất vé miễn phí đưa sinh viên, công nhân lao động về quê đón Tết đoàn viên.
+                    </p>
+                    <button onclick="openZaloGroup()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                        <span>💬</span> Tham gia Nhóm Zalo Chuyến Xe 2027
+                    </button>
+                </div>
+
+                <!-- Col 2: Schedule -->
+                <div class="md:col-span-4">
+                    <h4 class="font-extrabold text-amber-300 uppercase tracking-wider text-xs mb-4">Lịch Khởi Hành 2027</h4>
+                    <ul class="space-y-2 text-sm text-amber-100/85">
+                        <li>• <strong>Đợt 1:</strong> 9H00 ngày 22/01/2027 (15 tháng Chạp)</li>
+                        <li>• <strong>Đợt 2:</strong> 9H00 ngày 29/01/2027 (22 tháng Chạp)</li>
+                        <li>• <strong>Đón tại:</strong> Bến xe Miền Đông &amp; Cổng CTy Changshin</li>
+                        <li>• <strong>Trả tại:</strong> Bến xe Phan Rang</li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Contact (ONLY Huyền Trâm) -->
+                <div class="md:col-span-3">
+                    <h4 class="font-extrabold text-amber-300 uppercase tracking-wider text-xs mb-4">Liên Hệ Hỗ Trợ</h4>
+                    <div class="bg-white/10 rounded-2xl p-4 border border-amber-400/30">
+                        <div class="text-xs text-amber-200 font-semibold">Phụ trách chương trình:</div>
+                        <div class="text-lg font-black text-white mt-0.5">HUYỀN TRÂM</div>
+                        <a href="tel:0346118511" class="inline-flex items-center gap-1.5 text-amber-300 hover:underline font-black text-xl mt-1">
+                            <span>📞</span> 0346.118.511
+                        </a>
+                        <div class="mt-3 flex gap-2">
+                            <a href="tel:0346118511" class="flex-1 text-center py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                Gọi ngay
+                            </a>
+                            <button onclick="copyContactPhone()" class="flex-1 text-center py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer">
+                                Sao chép
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-amber-200/60">
+                <p>© 2027 Na Plan Foundation — Chuyến Xe Hạnh Phúc Tết 0 Đồng.</p>
+                <p>Tặng vé đoàn viên • Tết rộn tiếng cười 🌸</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- E-TICKET MODAL + ZALO GROUP INTEGRATION -->
+    <div id="eticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div id="eticket-print-area" class="w-full max-w-xl my-auto">
+            <div class="red-gradient p-1.5 rounded-3xl shadow-2xl">
+                <div class="bg-[#FFFDF9] rounded-[1.35rem] overflow-hidden">
+                    <!-- Ticket Header -->
+                    <div class="red-gradient text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-widest text-amber-200">NA PLAN FOUNDATION • XUÂN ĐINH MÙI 2027</div>
+                            <h3 class="font-display text-xl sm:text-2xl font-black mt-0.5">VÉ ĐIỆN TỬ TẾT 0 ĐỒNG</h3>
+                        </div>
+                        <div class="bg-white text-red-700 font-black px-3.5 py-1.5 rounded-xl text-sm shadow">
+                            MÃ VÉ: <span id="modal-ticket-id">NP27-0000</span>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Body -->
+                    <div class="p-5 sm:p-6 ticket-cutout border-b-2 border-dashed border-amber-400/60">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">Hành khách</span>
+                                <p id="modal-ticket-name" class="text-base font-black text-[#2D1810]"></p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">Đối tượng</span>
+                                <p id="modal-ticket-target" class="font-extrabold text-emerald-700"></p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">Số điện thoại Zalo</span>
+                                <p id="modal-ticket-phone" class="font-bold text-[#2D1810]"></p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">CCCD / MSSV</span>
+                                <p id="modal-ticket-idcard" class="font-bold text-[#2D1810]"></p>
+                            </div>
+                            <div class="sm:col-span-2 bg-amber-50 p-3 rounded-xl border border-amber-300">
+                                <span class="text-[11px] text-red-700 uppercase font-extrabold">Đợt khởi hành</span>
+                                <p id="modal-ticket-batch" class="text-sm sm:text-base font-black text-red-700 mt-0.5"></p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">Điểm đón</span>
+                                <p id="modal-ticket-pickup" class="font-extrabold text-[#2D1810]"></p>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-stone-500 uppercase font-bold">Điểm trả</span>
+                                <p class="font-extrabold text-red-700">Bến xe Phan Rang</p>
+                            </div>
+                        </div>
+
+                        <!-- Prominent Zalo Group Section -->
+                        <div class="mt-5 bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 no-print">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-lg shrink-0 shadow">
+                                    Z
+                                </div>
+                                <div class="flex-1">
+                                    <div id="modal-zalo-group-name" class="text-sm font-black text-blue-900">
+                                        Nhóm Zalo Chuyến Xe Hạnh Phúc - Tết 0 Đồng 2027
+                                    </div>
+                                    <p class="text-xs text-blue-800/90 mt-1 leading-relaxed">
+                                        <strong>Bước cuối cùng:</strong> Tham gia nhóm Zalo Chuyến Xe để nhận thông báo số xe, biển số và lịch tập trung.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button onclick="openZaloGroup()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span>💬</span> Tham Gia Nhóm Zalo Ngay
+                                </button>
+                                <button onclick="copyZaloCheckinText()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-blue-100 text-blue-800 border border-blue-300 font-extrabold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <span>📋</span> Sao chép SĐT &amp; Mã vé để báo danh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Footer -->
+                    <div class="p-4 sm:p-5 bg-[#FFF8EB] flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-xs text-stone-600 text-center sm:text-left">
+                            <p class="font-bold text-[#2D1810]">Hỗ trợ: <strong class="text-red-700">Huyền Trâm — 0346.118.511</strong></p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 no-print">
+                            <button onclick="copyTicketId()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">
+                                Copy Mã Vé
+                            </button>
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition cursor-pointer">
+                                🖨️ In / Lưu Vé (PDF)
+                            </button>
+                            <button onclick="closeTicketModal()" class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold text-xs transition cursor-pointer">
+                                Đóng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         SCRIPT CHÍNH & CẤU HÌNH TẬP TRUNG (EVENT_CONFIG)
+         ========================================================================= -->
+    <script>
+        /**
+         * =====================================================================
+         * CẤU HÌNH TẬP TRUNG (BAN TỔ CHỨC CHỈ CẦN CHỈNH SỬA TẠI ĐÂY)
+         * =====================================================================
+         */
+        const EVENT_CONFIG = {
+            // Link Google Apps Script Web App nhận dữ liệu đăng ký vào Google Sheets
+            GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzbvZPyJJxQhYtsOA8YHWDNm2nmk-oZTcf0bGS8zrnyXsAE9hECakH-EX3LxyqtZgPK/exec",
+
+            // DÁN LINK MỜI THAM GIA NHÓM ZALO THẬT CỦA BAN TỔ CHỨC VÀO DÒNG DƯỚI ĐÂY
+            // Ví dụ: "https://zalo.me/g/abcdef123"
+            ZALO_GROUP_URL: "https://zalo.me/g/h7fb2cvcrgbhg7f7xhjd",
+            ZALO_GROUP_NAME: "Nhóm Zalo Chuyến Xe Hạnh Phúc - Tết 0 Đồng 2027",
+
+            // Đổi thành false nếu muốn ĐÓNG cổng đăng ký (ẩn Form và hiện thông báo đã hết suất)
+            isRegistrationOpen: true,
+
+            // Tổng số suất & số suất còn lại
+            totalSeats: 148,
+            remainingSeats: 148,
+
+            // Thông tin liên hệ duy nhất (Đã bỏ Linh Đa)
+            contact: {
+                name: "Huyền Trâm",
+                phoneDisplay: "0346.118.511",
+                phoneRaw: "0346118511"
+            }
+        };
+
+        const STORAGE_KEY = "naplan_tet_0dong_2027_tickets";
+        let localTickets = [];
+        let currentModalTicket = null;
+        let toastTimer = null;
+
+        try {
+            localTickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch (err) {
+            localTickets = [];
+        }
+
+        // Cập nhật bộ đếm ghế & trạng thái đóng/mở đăng ký
+        function updateSeatCounterAndStatus() {
+            const currentRemaining = Math.max(0, EVENT_CONFIG.remainingSeats - localTickets.length);
+            const usedSeats = EVENT_CONFIG.totalSeats - currentRemaining;
+            const percentUsed = EVENT_CONFIG.totalSeats > 0 ? Math.min(100, (usedSeats / EVENT_CONFIG.totalSeats) * 100) : 100;
+
+            document.getElementById("hero-total-seats").textContent = EVENT_CONFIG.totalSeats;
+            document.getElementById("remaining-seats-text").textContent = currentRemaining;
+            document.getElementById("total-seats-text").textContent = EVENT_CONFIG.totalSeats;
+            document.getElementById("seats-progress-bar").style.width = percentUsed + "%";
+            document.getElementById("modal-zalo-group-name").textContent = EVENT_CONFIG.ZALO_GROUP_NAME;
+
+            const formWrapper = document.getElementById("registration-form-wrapper");
+            const closedBox = document.getElementById("registration-closed-box");
+            const statusLabel = document.getElementById("registration-status-label");
+
+            if (!EVENT_CONFIG.isRegistrationOpen || currentRemaining <= 0) {
+                formWrapper.classList.add("hidden");
+                closedBox.classList.remove("hidden");
+                statusLabel.innerHTML = '⛔ Trạng thái: <span class="text-red-700">Đã hết suất đăng ký</span>';
+            } else {
+                formWrapper.classList.remove("hidden");
+                closedBox.classList.add("hidden");
+                statusLabel.innerHTML = '⏳ Trạng thái: <span class="text-emerald-700">Đang mở cổng đăng ký</span>';
+            }
+        }
+
+        // Hiển thị thông báo Toast
+        function showToast(message, icon = "🌸") {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-message").textContent = message;
+            document.getElementById("toast-icon").textContent = icon;
+
+            box.classList.remove("translate-y-24", "opacity-0");
+            box.classList.add("translate-y-0", "opacity-100");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("translate-y-24", "opacity-0");
+                box.classList.remove("translate-y-0", "opacity-100");
+            }, 3500);
+        }
+
+        // Hàm sao chép an toàn (hỗ trợ cả iFrame)
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg, "✅");
+            } catch (err) {
+                showToast("Không thể sao chép tự động, vui lòng sao chép thủ công.", "⚠️");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyOfficialLink() {
+            copyTextToClipboard("https://chuyen-xe-hanh-phuc.vercel.app/", "Đã sao chép đường link cổng đăng ký!");
+        }
+
+        function copyContactPhone() {
+            copyTextToClipboard(EVENT_CONFIG.contact.phoneRaw, `Đã sao chép SĐT ${EVENT_CONFIG.contact.name}: ${EVENT_CONFIG.contact.phoneDisplay}`);
+        }
+
+        function copyTicketId() {
+            if (!currentModalTicket) return;
+            copyTextToClipboard(currentModalTicket.ticketId, `Đã sao chép mã vé: ${currentModalTicket.ticketId}`);
+        }
+
+        // Sao chép nội dung báo danh nhóm Zalo: Họ tên - SĐT - Mã vé - Đợt đi
+        function copyZaloCheckinText() {
+            if (!currentModalTicket) return;
+            const checkinText = `${currentModalTicket.fullName} - ${currentModalTicket.phone} - ${currentModalTicket.ticketId} - ${currentModalTicket.batch}`;
+            copyTextToClipboard(checkinText, "Đã sao chép thông tin báo danh! Hãy dán vào nhóm Zalo nhé.");
+        }
+
+        // Mở link Nhóm Zalo
+        function openZaloGroup() {
+            const url = (EVENT_CONFIG.ZALO_GROUP_URL || "").trim();
+            if (!url || url.includes("DAN_LINK_NHOM_ZALO_CUA_BAN")) {
+                showToast("Ban tổ chức đang cập nhật link nhóm Zalo. Vui lòng liên hệ Huyền Trâm (0346.118.511) để được thêm vào nhóm!", "💬");
+                return;
+            }
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        // Chọn đợt từ thẻ Lịch chạy và cuộn xuống Form
+        function selectBatchAndScroll(batchValue) {
+            const radios = document.querySelectorAll('input[name="batch"]');
+            radios.forEach(r => {
+                if (r.value === batchValue) r.checked = true;
+            });
+            document.getElementById("dang-ky").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Mở & Đóng Modal Vé Điện Tử
+        function openTicketModal(ticket) {
+            currentModalTicket = ticket;
+            document.getElementById("modal-ticket-id").textContent = ticket.ticketId;
+            document.getElementById("modal-ticket-name").textContent = ticket.fullName;
+            document.getElementById("modal-ticket-target").textContent = ticket.targetGroup;
+            document.getElementById("modal-ticket-phone").textContent = ticket.phone;
+            document.getElementById("modal-ticket-idcard").textContent = ticket.idCard;
+            document.getElementById("modal-ticket-batch").textContent = ticket.batch;
+            document.getElementById("modal-ticket-pickup").textContent = ticket.pickupPoint;
+
+            const modal = document.getElementById("eticket-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeTicketModal() {
+            const modal = document.getElementById("eticket-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.style.overflow = "";
+        }
+
+        // Xử lý gửi Form Đăng Ký + Đẩy dữ liệu sang Google Sheets
+        document.getElementById("ticket-form").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById("submit-btn");
+            const spinner = document.getElementById("submit-spinner");
+            const btnText = document.getElementById("submit-btn-text");
+
+            submitBtn.disabled = true;
+            spinner.classList.remove("hidden");
+            btnText.textContent = "Đang xử lý & cấp vé...";
+
+            const ticketId = "NP27-" + Math.floor(1000 + Math.random() * 9000);
+            const payload = {
+                ticketId: ticketId,
+                fullName: document.getElementById("fullName").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                idCard: document.getElementById("idCard").value.trim(),
+                targetGroup: document.getElementById("targetGroup").value,
+                batch: document.querySelector('input[name="batch"]:checked').value,
+                pickupPoint: document.getElementById("pickupPoint").value,
+                note: document.getElementById("note").value.trim()
+            };
+
+            try {
+                if (EVENT_CONFIG.GOOGLE_SCRIPT_URL && EVENT_CONFIG.GOOGLE_SCRIPT_URL.trim() !== "") {
+                    await fetch(EVENT_CONFIG.GOOGLE_SCRIPT_URL.trim(), {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                // Lưu vào localStorage để tra cứu lại
+                localTickets.push(payload);
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(localTickets));
+                } catch (storageErr) {
+                    console.warn("LocalStorage không khả dụng:", storageErr);
+                }
+
+                updateSeatCounterAndStatus();
+                openTicketModal(payload);
+                this.reset();
+                showToast("Đăng ký thành công! Hãy tham gia nhóm Zalo để nhận lịch xe.", "🎉");
+            } catch (error) {
+                console.error("Lỗi gửi đăng ký:", error);
+                showToast("Có lỗi kết nối, vui lòng thử lại hoặc gọi Huyền Trâm (0346.118.511).", "⚠️");
+            } finally {
+                submitBtn.disabled = false;
+                spinner.classList.add("hidden");
+                btnText.textContent = "🎟️ Xác Nhận Đăng Ký Vé 0 Đồng";
+            }
+        });
+
+        // Xử lý Tra Cứu Vé theo SĐT hoặc CCCD/MSSV
+        document.getElementById("lookup-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const query = document.getElementById("lookup-query").value.trim().toLowerCase();
+            const resultBox = document.getElementById("lookup-result");
+
+            const matched = localTickets.filter(t =>
+                (t.phone && t.phone.toLowerCase().includes(query)) ||
+                (t.idCard && t.idCard.toLowerCase().includes(query))
+            );
+
+            if (matched.length === 0) {
+                resultBox.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm text-center">
+                        Không tìm thấy vé nào khớp với <strong>"${query}"</strong> trên thiết bị này. Nếu bạn đã đăng ký ở thiết bị khác, vui lòng liên hệ <strong>Huyền Trâm (0346.118.511)</strong> để được kiểm tra.
+                    </div>
+                `;
+                return;
+            }
+
+            resultBox.innerHTML = matched.map((t, idx) => `
+                <div class="bg-[#FFF8EB] border-2 border-amber-300 rounded-2xl p-4 mb-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div>
+                        <div class="text-xs font-extrabold text-red-700">${t.ticketId} • ${t.targetGroup}</div>
+                        <div class="text-base font-black text-[#2D1810]">${t.fullName}</div>
+                        <div class="text-xs text-stone-600 mt-0.5">${t.batch}</div>
+                    </div>
+                    <button onclick="openTicketByIndex(${localTickets.indexOf(t)})" class="px-4 py-2 rounded-xl red-gradient text-white font-bold text-xs shadow cursor-pointer">
+                        Xem Vé &amp; Nhóm Zalo
+                    </button>
+                </div>
+            `).join("");
+        });
+
+        function openTicketByIndex(idx) {
+            if (localTickets[idx]) {
+                openTicketModal(localTickets[idx]);
+            }
+        }
+
+        // Toggle Menu Mobile
+        document.getElementById("mobile-menu-btn").addEventListener("click", function () {
+            document.getElementById("mobile-menu").classList.toggle("hidden");
+        });
+
+        // Đóng modal khi bấm ra ngoài
+        document.getElementById("eticket-modal").addEventListener("click", function (e) {
+            if (e.target === this) closeTicketModal();
+        });
+
+        // Khởi chạy ban đầu
+        updateSeatCounterAndStatus();
+    </script>
+</body>
+</html>
